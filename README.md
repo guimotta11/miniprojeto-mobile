@@ -8,6 +8,20 @@ The Kotlin and Jetpack Compose interface uses Retrofit and Cognito sign-in with 
 
 ## Validation
 
-The debug APK compiled successfully. Two Android tests passed for input validation and normalization, and seven Python tests passed for cache behavior, authorization, provider errors and expiration. SAM lint passed. The AWS deployment rolled back after CloudFormation rejected the session token. Live integration and the Android sign-in flow await validation.
+On December 28, 2026, the AWS stack in `us-east-2` passed all 13 integration checks. The API rejected missing and invalid tokens (401), an ID token (403), a malformed CEP (400) and an unknown CEP (404). Two formats of the same CEP used the same DynamoDB record. Setting `expiresAt` in the past triggered a new ViaCEP lookup. DynamoDB TTL was enabled.
+
+| CloudWatch metric | Result |
+|---|---:|
+| API requests / matched log IDs | 9 / 9 |
+| Lambda invocations / matched log IDs | 7 / 7 |
+| API 4xx / 5xx | 5 / 0 |
+| Lambda errors | 0 |
+| Cache hits / misses | 2 / 3 |
+| ViaCEP calls / failures | 3 / 0 |
+| Mean Lambda time for hits / successful misses | 256.64 ms / 598.16 ms |
+
+The latency comparison uses two samples per group. The third miss was the unknown CEP. A separate JVM test ran the app's compiled Retrofit client against AWS and verified a live address followed by the cached result. The debug APK built with the deployed configuration. Seven backend tests and two Android CEP validation tests passed, along with SAM lint. The emulator lacked disk space for its data partition, so the on-device PKCE flow remains unverified.
+
+[Integration evidence](aws-lab/evidence/2026-12-28.json) · [PR #1](https://github.com/guimotta11/miniprojeto-mobile/pull/1)
 
 [Deployment, Android configuration, testing and cleanup](aws-lab/README.md)

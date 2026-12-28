@@ -8,6 +8,20 @@ La interfaz en Kotlin y Jetpack Compose usa Retrofit e inicio de sesión en Cogn
 
 ## Validación
 
-Se compiló el APK de depuración. Pasaron dos pruebas de validación y normalización del CEP en Android y siete pruebas en Python sobre caché, autorización, fallos del proveedor y caducidad. SAM validó la plantilla con lint. CloudFormation revirtió la implementación al rechazar el token de sesión. La integración en AWS y el inicio de sesión en Android están pendientes de validación.
+El 28/12/2026, las 13 comprobaciones de integración pasaron en la pila de AWS en `us-east-2`. La API rechazó tokens ausentes o inválidos (401), un token de identidad (403), un CEP con formato incorrecto (400) y un CEP inexistente (404). Los dos formatos del mismo CEP usaron el mismo registro de DynamoDB. Al establecer `expiresAt` en el pasado, Lambda volvió a consultar ViaCEP. El TTL estaba habilitado.
+
+| Métrica de CloudWatch | Resultado |
+|---|---:|
+| Solicitudes a la API / identificadores en los registros | 9 / 9 |
+| Invocaciones de Lambda / identificadores correlacionados | 7 / 7 |
+| Respuestas 4xx / 5xx de la API | 5 / 0 |
+| Errores de Lambda | 0 |
+| Aciertos / fallos de caché | 2 / 3 |
+| Llamadas a ViaCEP / errores | 3 / 0 |
+| Tiempo medio de Lambda con caché / sin caché en consultas correctas | 256,64 ms / 598,16 ms |
+
+La comparación usa dos muestras por grupo. El tercer fallo de caché correspondió al CEP inexistente. En una prueba independiente en la JVM, el cliente Retrofit compilado de la aplicación consultó la API de AWS y recibió la dirección de ViaCEP y luego de la caché. Se compiló el APK de depuración con la configuración de la pila. Pasaron siete pruebas del backend, dos de validación del CEP en Android y el lint de SAM. El emulador carecía de espacio para su partición de datos, por lo que falta validar el flujo PKCE en el dispositivo.
+
+[Evidencias de integración](aws-lab/evidence/2026-12-28.json) · [PR #1](https://github.com/guimotta11/miniprojeto-mobile/pull/1)
 
 [Guía de implementación, configuración de Android, pruebas y eliminación](aws-lab/README.es.md)
