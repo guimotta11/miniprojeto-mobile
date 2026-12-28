@@ -20,7 +20,7 @@ Em 28/12/2026, as 13 verificações de integração passaram na stack AWS em `us
 | Chamadas ao ViaCEP / falhas | 3 / 0 |
 | Tempo médio da Lambda com cache / sem cache em consultas bem-sucedidas | 256,64 ms / 598,16 ms |
 
-A comparação de latência usa duas amostras por grupo. A terceira falta no cache correspondeu ao CEP inexistente. Em um teste separado na JVM, o cliente Retrofit compilado do app consultou a API AWS e recebeu o endereço do ViaCEP e depois do cache. O APK de depuração foi compilado com a configuração da stack. Passaram sete testes do backend, dois de validação de CEP no Android e o lint do SAM. Faltou espaço em disco para a partição de dados do emulador, então o fluxo PKCE no dispositivo ainda precisa de validação.
+A comparação de latência usa duas amostras por grupo. A terceira falta no cache correspondeu ao CEP inexistente. Em um teste separado na JVM, o cliente Retrofit compilado do app consultou a API AWS e recebeu o endereço do ViaCEP e depois do cache. O APK de depuração foi compilado com a configuração da stack. Passaram sete testes do backend, dois de validação de CEP no Android e o lint do SAM. O emulador criou a partição de dados em outro disco, mas o Windows bloqueou o acesso à virtualização por hardware e a emulação por software encerrou durante a inicialização. O Cognito retornou HTTP 200 para a solicitação de autorização com PKCE e a URI de retorno do aplicativo. Ainda falta testar o login no Android e o retorno ao aplicativo.
 
 [Evidências da integração](aws-lab/evidence/2026-12-28.json) · [PR #1](https://github.com/guimotta11/miniprojeto-mobile/pull/1)
 
