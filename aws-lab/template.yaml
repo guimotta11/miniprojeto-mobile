@@ -1,0 +1,169 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Authenticated CEP lookup API with a DynamoDB cache.
+
+Parameters:
+  CacheTtlSeconds:
+    Type: Number
+    Default: 86400
+    MinValue: 60
+    MaxValue: 604800
+    Description: Freshness window of successful ViaCEP responses, in seconds.
+
+Resources:
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/laboratorios/${AWS::StackName}/api'
+      RetentionInDays: 7
+  FunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/laboratorios/${AWS::StackName}/lambda'
+      RetentionInDays: 7
+
+  CepCache:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: cep
+          AttributeType: S
+      KeySchema:
+        - AttributeName: cep
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+
+  Users:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Ref AWS::StackName
+      UserPoolTier: LITE
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: admin_only
+            Priority: 1
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+
+  UserDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Sub '${AWS::StackName}-${AWS::AccountId}-${AWS::Region}'
+      UserPoolId: !Ref Users
+
+  MobileClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: cep-android
+      UserPoolId: !Ref Users
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid]
+      SupportedIdentityProviders: [COGNITO]
+      CallbackURLs: ['com.guimotta11.mobilecep://oauth2redirect']
+      LogoutURLs: ['com.guimotta11.mobilecep.signout://logout']
+      AccessTokenValidity: 15
+      IdTokenValidity: 15
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+
+  LookupApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: lab
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${Users}'
+              audience: [!Ref MobileClient]
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 2
+        ThrottlingBurstLimit: 4
+      AccessLogSettings:
+        DestinationArn: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${ApiLogs}'
+        Format: '{"requestId":"$context.requestId","route":"$context.routeKey","status":"$context.status","responseLatency":"$context.responseLatency","integrationLatency":"$context.integrationLatency"}'
+
+  LookupRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: CacheAndLogs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem]
+                Resource: !GetAtt CepCache.Arn
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt FunctionLogs.Arn
+
+  LookupFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handler.lambda_handler
+      Runtime: python3.12
+      MemorySize: 128
+      Timeout: 12
+      Role: !GetAtt LookupRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref FunctionLogs
+      Environment:
+        Variables:
+          CACHE_TABLE: !Ref CepCache
+          CACHE_TTL_SECONDS: !Ref CacheTtlSeconds
+          LAB_NAME: !Ref AWS::StackName
+      Events:
+        Lookup:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LookupApi
+            Path: /cep/{cep}
+            Method: GET
+            PayloadFormatVersion: '2.0'
+
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${LookupApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/lab'
+  ApiId:
+    Value: !Ref LookupApi
+  UserPoolId:
+    Value: !Ref Users
+  ClientId:
+    Value: !Ref MobileClient
+  AuthUrl:
+    Value: !Sub 'https://${UserDomain}.auth.${AWS::Region}.amazoncognito.com'
+  TableName:
+    Value: !Ref CepCache
+  FunctionName:
+    Value: !Ref LookupFunction
+  ApiLogGroup:
+    Value: !Ref ApiLogs
+  FunctionLogGroup:
+    Value: !Ref FunctionLogs

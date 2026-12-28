@@ -1,15 +1,22 @@
 package retrofit;
-import retrofit2.Retrofit;
 
+import java.util.concurrent.TimeUnit;
+import okhttp3.OkHttpClient;
 import retrofit2.Retrofit;
-import retrofit2.converter.jackson.JacksonConverterFactory;
+import retrofit2.converter.gson.GsonConverterFactory;
 import services.CepService;
 
 public class RetrofitInitializer {
     private final Retrofit retrofit;
-    public RetrofitInitializer() {
-        retrofit = new Retrofit.Builder().baseUrl("https://viacep.com.br/ws/")
-                .addConverterFactory(JacksonConverterFactory.create()).build();
+    public RetrofitInitializer(String baseUrl) {
+        OkHttpClient client = new OkHttpClient.Builder()
+                .callTimeout(20, TimeUnit.SECONDS)
+                .build();
+        retrofit = new Retrofit.Builder()
+                .baseUrl(baseUrl.endsWith("/") ? baseUrl : baseUrl + "/")
+                .client(client)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
     }
     public CepService getCep()
     {
