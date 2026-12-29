@@ -1,0 +1,137 @@
+{
+  "date_utc": "2026-12-28T18:37:14.879649+00:00",
+  "region": "us-east-2",
+  "checks": [
+    {
+      "check": "DynamoDB TTL configured",
+      "result": "passed",
+      "detail": "ENABLED"
+    },
+    {
+      "check": "Missing token rejected",
+      "result": "passed",
+      "detail": {
+        "http_status": 401,
+        "client_latency_ms": 614.61,
+        "source": null
+      }
+    },
+    {
+      "check": "Invalid token rejected",
+      "result": "passed",
+      "detail": {
+        "http_status": 401,
+        "client_latency_ms": 552.86,
+        "source": null
+      }
+    },
+    {
+      "check": "Cognito test user authenticated",
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "check": "ID token rejected",
+      "result": "passed",
+      "detail": {
+        "http_status": 403,
+        "client_latency_ms": 3466.39,
+        "source": null
+      }
+    },
+    {
+      "check": "Cold cache resolves a real ViaCEP address",
+      "result": "passed",
+      "detail": {
+        "http_status": 200,
+        "client_latency_ms": 1513.25,
+        "source": "viacep"
+      }
+    },
+    {
+      "check": "Formatted CEP uses the existing cache",
+      "result": "passed",
+      "detail": {
+        "http_status": 200,
+        "client_latency_ms": 870.21,
+        "source": "cache"
+      }
+    },
+    {
+      "check": "Repeated raw CEP uses the same cache",
+      "result": "passed",
+      "detail": {
+        "http_status": 200,
+        "client_latency_ms": 820.34,
+        "source": "cache"
+      }
+    },
+    {
+      "check": "Persisted cache and future expiration",
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "check": "Invalid CEP rejected before upstream",
+      "result": "passed",
+      "detail": {
+        "http_status": 400,
+        "client_latency_ms": 680.98,
+        "source": null
+      }
+    },
+    {
+      "check": "Nonexistent valid-format CEP returns 404",
+      "result": "passed",
+      "detail": {
+        "http_status": 404,
+        "client_latency_ms": 904.7,
+        "source": null
+      }
+    },
+    {
+      "check": "Expired cache refreshes from ViaCEP",
+      "result": "passed",
+      "detail": {
+        "http_status": 200,
+        "client_latency_ms": 921.97,
+        "source": "viacep"
+      }
+    },
+    {
+      "check": "Temporary user and cache entry removed",
+      "result": "passed",
+      "detail": null
+    }
+  ],
+  "cloudwatch": {
+    "expected_api_requests": 9,
+    "matched_api_request_ids": 9,
+    "expected_lambda_requests": 7,
+    "matched_lambda_request_ids": 7,
+    "outcomes": {
+      "hit": 2,
+      "miss": 2,
+      "not_found": 1,
+      "invalid": 1,
+      "forbidden": 1,
+      "upstream_error": 0
+    },
+    "custom_metrics": {
+      "CacheHit": 2,
+      "CacheMiss": 3,
+      "UpstreamCall": 3,
+      "UpstreamFailure": 0,
+      "CacheFailure": 0,
+      "CacheHitLatencyMs": 256.64,
+      "CacheMissLatencyMs": 598.16
+    },
+    "standard_metrics": {
+      "api_requests": 9,
+      "api_4xx": 5,
+      "api_5xx": 0,
+      "lambda_invocations": 7,
+      "lambda_errors": 0
+    }
+  }
+}

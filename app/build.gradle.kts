@@ -1,9 +1,13 @@
-import com.google.rpc.context.AttributeContext
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
 }
+
+fun labConfig(name: String): String =
+    providers.gradleProperty(name).orElse(providers.environmentVariable(name)).getOrElse("")
+
+fun buildConfigString(value: String): String =
+    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
     namespace = "com.example.app"
@@ -15,9 +19,11 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
-
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["appAuthRedirectScheme"] = "com.guimotta11.mobilecep"
+        buildConfigField("String", "CEP_API_URL", buildConfigString(labConfig("CEP_API_URL")))
+        buildConfigField("String", "CEP_AUTH_URL", buildConfigString(labConfig("CEP_AUTH_URL")))
+        buildConfigField("String", "CEP_CLIENT_ID", buildConfigString(labConfig("CEP_CLIENT_ID")))
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -42,6 +48,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.1"
@@ -65,11 +72,9 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-    implementation ("com.squareup.retrofit2:retrofit:2.9.0")
-    implementation ("com.squareup.retrofit2:converter-gson:2.9.0")
-    implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.6.2")
-    implementation(libs.converter.jackson)
-    implementation(libs.androidx.appcompat)
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    implementation("net.openid:appauth:0.11.1")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

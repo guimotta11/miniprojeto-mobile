@@ -83,5 +83,14 @@ public class Cep {
     private String unidade;
     private String ibge;
     private String gia;
+    private String source;
+    private long cacheExpiresAt;
 
+    public String getSource() {
+        return source;
+    }
+
+    public long getCacheExpiresAt() {
+        return cacheExpiresAt;
+    }
 }
