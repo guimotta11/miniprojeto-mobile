@@ -1,0 +1,35 @@
+{
+  "date_utc": "2026-12-29",
+  "region": "us-east-2",
+  "device": "Android Studio emulator, Android 15 (API 35), x86_64",
+  "app_build": "debug",
+  "sign_in": "Cognito authorization code with PKCE, AppAuth return to Android confirmed",
+  "cep": "01001-000",
+  "location": "São Paulo, SP",
+  "requests": [
+    {
+      "timestamp_utc": "2026-12-29T01:19:13.145Z",
+      "source": "viacep",
+      "api_http_status": 200,
+      "lambda_status": 200,
+      "cloudwatch_outcome": "miss",
+      "request_id_matched": true,
+      "lambda_processing_ms": 3176.17
+    },
+    {
+      "timestamp_utc": "2026-12-29T01:19:17.085Z",
+      "source": "cache",
+      "api_http_status": 200,
+      "lambda_status": 200,
+      "cloudwatch_outcome": "hit",
+      "request_id_matched": true,
+      "lambda_processing_ms": 253.19
+    }
+  ],
+  "dynamodb_entry_verified": true,
+  "sign_out": "The automated UI wait timed out. A subsequent Android UI check confirmed the signed-out screen and sign-in button.",
+  "cleanup": {
+    "cognito_users": 0,
+    "cache_entries": 0
+  }
+}

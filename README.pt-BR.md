@@ -20,8 +20,14 @@ Em 28/12/2026, as 13 verificações de integração passaram na stack AWS em `us
 | Chamadas ao ViaCEP / falhas | 3 / 0 |
 | Tempo médio da Lambda com cache / sem cache em consultas bem-sucedidas | 256,64 ms / 598,16 ms |
 
-A comparação de latência usa duas amostras por grupo. A terceira falta no cache correspondeu ao CEP inexistente. Em um teste separado na JVM, o cliente Retrofit compilado do app consultou a API AWS e recebeu o endereço do ViaCEP e depois do cache. O APK de depuração foi compilado com a configuração da stack. Passaram sete testes do backend, dois de validação de CEP no Android e o lint do SAM. O emulador criou a partição de dados em outro disco, mas o Windows bloqueou o acesso à virtualização por hardware e a emulação por software encerrou durante a inicialização. O Cognito retornou HTTP 200 para a solicitação de autorização com PKCE e a URI de retorno do aplicativo. Ainda falta testar o login no Android e o retorno ao aplicativo.
+A comparação de latência usa duas amostras por grupo. A terceira falta no cache correspondeu ao CEP inexistente. Em um teste separado na JVM, o cliente Retrofit compilado do app consultou a API AWS e recebeu o endereço do ViaCEP e depois do cache. O APK de depuração foi compilado com a configuração da stack. Passaram sete testes do backend, dois de validação de CEP no Android e o lint do SAM.
 
 [Evidências da integração](aws-lab/evidence/2026-12-28.json) · [PR #1](https://github.com/guimotta11/miniprojeto-mobile/pull/1)
+
+## Teste de ponta a ponta no Android
+
+Em 29/12/2026 (UTC), o APK assinado rodou no emulador Android 15 (API 35) pelo Android Studio. O Cognito autenticou um usuário temporário e o AppAuth retornou ao aplicativo pelo fluxo de código de autorização com PKCE. A primeira consulta de `01001000` exibiu São Paulo, SP com dados do ViaCEP. A repetição usou o DynamoDB. O CloudWatch correlacionou as duas respostas HTTP 200 com os eventos da Lambda. Após sair, o aplicativo voltou a exibir o botão de login. O usuário e o registro de teste foram removidos.
+
+[Evidências do teste no Android](aws-lab/evidence/2026-12-29-android.json)
 
 [Guia de implantação, configuração do Android, testes e remoção](aws-lab/README.pt-BR.md)
