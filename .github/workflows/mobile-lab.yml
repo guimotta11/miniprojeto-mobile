@@ -56,7 +56,9 @@ jobs:
           java-version: '17'
 
       - name: Install Android SDK 34
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platforms;android-34 build-tools;34.0.0'
 
       - name: Run Android unit tests and build the debug APK
         run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
