@@ -2,6 +2,8 @@
 
 # Serverless CEP lookup on AWS
 
+[![Mobile lab validation](https://github.com/guimotta11/miniprojeto-mobile/actions/workflows/mobile-lab.yml/badge.svg?event=pull_request)](https://github.com/guimotta11/miniprojeto-mobile/actions/workflows/mobile-lab.yml)
+
 This Android app looks up Brazilian postal codes (CEPs) through an authenticated AWS API. It preserves leading zeros, accepts a hyphen and displays whether the address came from ViaCEP or DynamoDB.
 
 The Kotlin and Jetpack Compose interface uses Retrofit and Cognito sign-in with AppAuth and PKCE. API Gateway validates the token. A Python Lambda function checks the cache before contacting ViaCEP. AWS SAM defines the infrastructure, and CloudWatch records cache hits, external calls and latency.

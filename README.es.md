@@ -2,6 +2,8 @@
 
 # Consulta de códigos postales de Brasil en AWS
 
+[![Validación del laboratorio móvil](https://github.com/guimotta11/miniprojeto-mobile/actions/workflows/mobile-lab.yml/badge.svg?event=pull_request)](https://github.com/guimotta11/miniprojeto-mobile/actions/workflows/mobile-lab.yml)
+
 La aplicación Android consulta direcciones de Brasil por código postal (CEP) a través de una API autenticada en AWS. Conserva los ceros iniciales, acepta un guion e indica si la dirección procede de ViaCEP o DynamoDB.
 
 La interfaz en Kotlin y Jetpack Compose usa Retrofit e inicio de sesión en Cognito con AppAuth y PKCE. API Gateway valida el token. Una función Lambda en Python consulta la caché antes de llamar a ViaCEP. AWS SAM define la infraestructura y CloudWatch registra aciertos de caché, llamadas externas y latencia.

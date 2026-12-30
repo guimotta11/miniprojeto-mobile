@@ -2,6 +2,8 @@
 
 # Consulta de CEP serverless na AWS
 
+[![Validação do laboratório mobile](https://github.com/guimotta11/miniprojeto-mobile/actions/workflows/mobile-lab.yml/badge.svg?event=pull_request)](https://github.com/guimotta11/miniprojeto-mobile/actions/workflows/mobile-lab.yml)
+
 O aplicativo Android consulta endereços brasileiros por CEP em uma API autenticada na AWS. Ele preserva os zeros à esquerda, aceita o hífen e mostra se o endereço veio do ViaCEP ou do DynamoDB.
 
 A interface em Kotlin e Jetpack Compose usa Retrofit e autenticação pelo Cognito com AppAuth e PKCE. O API Gateway valida o token. Uma função Lambda em Python consulta o cache antes de acessar o ViaCEP. O AWS SAM define a infraestrutura e o CloudWatch registra acertos de cache, chamadas externas e latência.
